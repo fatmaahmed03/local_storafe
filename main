@@ -1,0 +1,181 @@
+[8/18/2026 6:35 PM] Fatoma O5ty: import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'SharedPreferences Practice',
+      home: const PracticeScreen(),
+    );
+  }
+}
+
+class PracticeScreen extends StatefulWidget {
+  const PracticeScreen({super.key});
+
+  @override
+  State<PracticeScreen> createState() => _PracticeScreenState();
+}
+
+class _PracticeScreenState extends State<PracticeScreen> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  String _userName = 'Guest';
+  int _counter = 0;
+  bool _hidePassword = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedData();
+  }
+
+  
+  Future<void> _loadSavedData() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _userName = prefs.getString('username') ?? 'Guest';
+      _counter = prefs.getInt('userCounter') ?? 0;
+    });
+  }
+
+  
+  Future<void> _saveName() async {
+    if (_nameController.text.trim().isEmpty) return;
+    
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('username', _nameController.text.trim());
+
+    setState(() {
+      _userName = _nameController.text.trim();
+    });
+    
+    _nameController.clear();
+  }
+
+  
+  Future<void> _incrementCounter() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _counter++;
+    });
+    await prefs.setInt('userCounter', _counter);
+  }
+
+  
+  Future<void> _resetAllData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+
+    setState(() {
+      _userName = 'Guest';
+      _counter = 0;
+      _nameController.clear();
+      _passwordController.clear();
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('SharedPreferences Practice'),
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+          
+            Text(
+              'Welcome, $_userName!',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Score/Counter: $_counter',
+              style: const TextStyle(fontSize: 18, color: Colors.grey),
+            ),
+            const SizedBox(height: 24),
+
+          
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Enter your name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            
+            TextField(
+              controller: _passwordController,
+              obscureText: _hidePassword,
+              decoration: InputDecoration(
+                labelText: 'Enter your password',
+                border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _hidePassword ? Icons.visibility_off : Icons.visibility,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _hidePassword = !_hidePassword;
+                    });
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _saveName,
+                child: const Text('Save Name'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _incrementCounter,
+                child: const Text('+ Add Score (+1)'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            
+            
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red),
+                ),
+                onPressed: _resetAllData,
+                child: const Text('Reset All Data'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
